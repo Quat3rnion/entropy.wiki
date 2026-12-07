@@ -4,10 +4,12 @@ A card is Entropy's unit of work. The board stores the goal, acceptance checks, 
 
 1. Create or inspect a card. This records work but does not start an attempt. Expected result: the card appears in its project.
 2. Move the card only through an action that the controller allows. The available actions depend on its current state and policy. Expected result: the controller records an accepted move in card history.
-3. Move eligible work to `ready`. The dispatcher can then reserve the card and assign a worker. Expected result: a later run records an attempt.
+3. Move eligible work to `ready`. When dispatched, the card gets an attempt and the controller starts the card owner's agent.
 4. Review the card's current state and its attempt history separately. A card can move after an attempt ends. Expected result: the board shows its current state, while history shows earlier work.
 
 The controller defines these card statuses: `draft`, `ready`, `running`, `plan_ready`, `paused`, `blocked`, `review`, `done`, `canceled`, `triage`, `todo`, and `archived`. Not every status can move to every other status. The controller checks each requested move.
+
+To discard an idle Draft, Triage, or Todo card, select **Cancel card** or **Archive card** in **Workflow**, then confirm. Do not move the card to Ready first. If the card is a delegated child with no deliverable, open its parent to manage the delegation instead. If automatic triage split the work, you cannot close an early-phase child while the tracker waits for the split to finish. A handoff from an earlier attempt does not close a requeued child. The split tracker must reach Done before it can be archived. The CLI has `cancel-card --dir <state-dir> --card <id>` and `archive-card --dir <state-dir> --card <id>`.
 
 A dependency can prevent a card from becoming eligible. A `done` or `archived` parent satisfies a dependency. The board history records changes and comments. A missing required check remains `not_run`; it does not count as passed.
 
