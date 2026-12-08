@@ -4,7 +4,7 @@ Use one card for one unit of work. Write a goal and checks that the operator can
 
 1. Create a card in the correct project. Add a clear goal and acceptance checks. Expected result: the card appears on that project's board.
 2. Review the agent, model route, tool policy, project network rules, and worker sandbox. Expected result: the run has the required tools and a usable model, without broader authority than needed.
-3. Move the card to Ready when it is safe to dispatch. Select **Dispatch** to start eligible cards in the project, or **Run automatically** to start only this card.
+3. Move the card to Ready when it is safe to dispatch. If auto-dispatch is on (the default), the controller starts the card by itself. You can also select **Dispatch** to start eligible cards in the project, or **Run automatically** to start only this card.
 4. Watch the run and wait for its terminal handoff. Expected result: the attempt completes, requests review, or blocks with a reason.
 5. Open the card activity and inspect the result, files, and checks. Expected result: each check has evidence or shows `not_run`.
 6. Reconcile any uncertain external effect before you resume or retry work. Expected result: no unknown effect is repeated on assumption.
@@ -12,6 +12,30 @@ Use one card for one unit of work. Write a goal and checks that the operator can
 Creating or viewing a card does not start it. The controller runs dispatched work with the card owner's configured agent. A Ready card can still wait for capacity, dependencies, provider availability, or a worker sandbox. A healthy controller listener does not prove that worker isolation is ready.
 
 Do not treat a missing check as success. Inspect the transcript and patch, then use [Review and Publish](Review-and-Publish) if the attempt is ready for review.
+
+## Turn auto-dispatch off
+
+Auto-dispatch is on by default for every project, also for projects that existed before it. The controller checks Ready cards in the background. It starts each card that can run, manual or triaged, while capacity allows. It starts cards with a higher priority first, and then older cards first. A card still waits for its dependencies, a free checkout, spending limits, provider policy, and a free model slot. The controller does not start a card that has an open question, a recipe, an active best-of run, or a review that is not finished. It stops at the retry limit of the card (3 failed runs by default).
+
+You do not need an approved reviewer. Without one, a finished card goes to Review for you. With one, the reviewer flow runs for triaged cards.
+
+To start cards only by hand, open **Settings**, then **Project workflow**, then **Auto-dispatch**. Clear **Start Ready cards automatically** and save. When sign-in is on, you need the Admin or Owner role. A card with the older per-card **auto run** override still starts when auto-dispatch is off.
+
+A Todo card becomes Ready when its dependencies are done, and auto-dispatch then starts it. Auto-dispatch skips an offline project, because an offline project does not run models, and a local-only project that has no enabled local provider; it shows a notification that says why. If you release a running card, or approve a plan with **Approve plan only**, the card is on hold. The card shows "On hold: start it with Run", and auto-dispatch does not start it until you run it.
+
+## Set a run budget
+
+Each project has a run budget for card runs. Open **Settings**, then **Project workflow**, then **Run budget**. When sign-in is on, you need the Admin or Owner role to change it.
+
+- **Model turns**: the most model turns that one card run can use. The default is 200.
+- **Minutes**: the most time that one card run can take. Leave it blank to not use it.
+- **Cost (USD)**: the most recorded spend that one card run can reach. Leave it blank to not use it.
+
+A card run stops when it reaches the first limit that you set. The block reason names the limit and its value, for example `stopped after 200 model turns (project limit)`, `stopped after 45 minutes (project time limit)`, or `stopped at $5.00 (project cost limit)`. The time limit also stops a long tool call or model wait. Planner and editor phases share the turn limit of the run.
+
+The cost limit uses the recorded spend of the attempt. If a model has no price, its cost is unknown. The controller does not count that cost as zero. It stops a run that has a cost limit and says that the model has no price. Add a price for the model, or remove the cost limit.
+
+The run budget applies to card runs, scheduled prompts, and recipe steps. Subagents of a card run share the turn count and the deadline of the run. Chat has no turn, time, or cost limit; use **Stop** to end a chat turn. Subagents that a chat starts have no limit. Goals keep their own heartbeat limit. The project spending limits are a separate control and still apply to chat and card runs.
 
 ## Restore a workstation
 
