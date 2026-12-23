@@ -62,9 +62,13 @@ Agents can maintain this guidance during authorized coding work. The file
 does not grant permissions. Keep secrets and notes for individual tasks out
 of it.
 
-New GitLab setups do not need a token environment variable. The controller uses a saved project token before its controller-host GitLab CLI sign-in. The panel masks the token, and the controller encrypts it. The controller binds the token to this Entropy project and its enrolled HTTPS origin. If the project has no remote, the configured `ENTROPY_GITLAB_WEB` endpoint supplies the trusted default origin.
+New GitLab setups do not need a token environment variable. The controller uses a saved project token before its controller-host GitLab CLI sign-in. The panel masks the token, and the controller encrypts it. The controller binds the token to this Entropy project and its enrolled HTTPS origin. If the project has no remote, `ENTROPY_GITLAB_API` and `ENTROPY_GITLAB_WEB` must be set. They supply the trusted origin.
 
-Existing GitLab token-variable references still work when the project has no remote or when the configured `ENTROPY_GITLAB_API` and `ENTROPY_GITLAB_WEB` origins match the enrolled origin. For a different enrolled origin, use the saved project token or controller-host GitLab CLI sign-in. The controller uses the personal access token for GitLab connection checks, project discovery, and reading, linking, and importing items.
+Existing GitLab token-variable references work when `ENTROPY_GITLAB_API` and `ENTROPY_GITLAB_WEB` are set, and the project has no remote or their origins match the enrolled origin. The variable name must contain the word GITLAB and end with TOKEN or _PAT. For a different enrolled origin, use the saved project token or controller-host GitLab CLI sign-in. The controller uses the personal access token for GitLab connection checks, project discovery, and reading, linking, and importing items.
+
+The connection test, the project list and the branch list need the Operator role. A Viewer reads issues, merge requests and comments of the saved GitLab project only.
+
+For linked GitHub and GitLab items, the **Forge activity** setting selects who can guide a run: accounts with write access (default), listed people, or anyone. Events of other accounts still show on the card and notify you. See [who can guide a run](https://github.com/Quat3rnion/entropy/blob/main/docs/git-and-gitlab.md#forge-activity-and-who-can-guide-a-run).
 
 The token does not provide Git transport or autonomous publication credentials. GitLab publication still uses the GitLab CLI and the configured Git/SSH credentials. Existing publication gates still apply.
 
